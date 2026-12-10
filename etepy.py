@@ -6,7 +6,6 @@ import sqlite3
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-
 st.set_page_config(
     page_title="Student Performance Dashboard",
     layout="wide"
