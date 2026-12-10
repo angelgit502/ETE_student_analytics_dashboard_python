@@ -6,9 +6,6 @@ import sqlite3
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-# ==================================================
-# 1. CONFIGURATION
-# ==================================================
 
 st.set_page_config(
     page_title="Student Performance Dashboard",
@@ -29,10 +26,6 @@ if not csv_files:
 CSV_PATH = csv_files[0]
 
 
-# ==================================================
-# 2. MODULE 1: NUMPY AND PANDAS
-# ==================================================
-
 @st.cache_data
 def load_data():
 
@@ -49,7 +42,7 @@ def load_data():
             else:
                 data[col] = data[col].fillna(data[col].mode()[0])
 
-    # NumPy calculations
+    
     exam_mean = np.mean(data["Exam_Score"])
     exam_median = np.median(data["Exam_Score"])
     exam_std = np.std(data["Exam_Score"])
@@ -59,14 +52,14 @@ def load_data():
 
     above_80 = np.sum(data["Exam_Score"].to_numpy() > 80)
 
-    # Study Efficiency
+    
     data["Study_Efficiency"] = np.where(
         data["Hours_Studied"] != 0,
         data["Exam_Score"] / data["Hours_Studied"],
         0
     )
 
-    # Performance Category
+   
     data["Performance_Category"] = np.select(
         [
             data["Exam_Score"] >= 80,
@@ -92,10 +85,6 @@ def load_data():
 
 df, exam_mean, exam_median, exam_std, min_hours, max_hours, above_80 = load_data()
 
-
-# ==================================================
-# DISPLAY MODULE 1
-# ==================================================
 
 with st.expander("Module 1: NumPy and Pandas Analysis"):
 
@@ -160,10 +149,6 @@ with st.expander("Module 1: NumPy and Pandas Analysis"):
         use_container_width=True
     )
 
-
-# ==================================================
-# 3. MODULE 2: SQLITE DATABASE
-# ==================================================
 
 DATA_COLUMNS = df.columns.drop(
     ["Study_Efficiency", "Performance_Category"]
@@ -335,10 +320,6 @@ def initialize_database():
 initialize_database()
 
 
-# ==================================================
-# DATABASE READ FUNCTION
-# ==================================================
-
 def get_student_records():
 
     conn = get_connection()
@@ -365,17 +346,10 @@ def display_student_records(records):
     return display_records
 
 
-# ==================================================
-# 4. STUDENT PERFORMANCE DASHBOARD
-# ==================================================
 
 st.divider()
 st.header("Student Performance Dashboard")
 
-
-# ==================================================
-# INTERACTIVE FILTERS
-# ==================================================
 
 st.subheader("Filter Student Records")
 
@@ -414,7 +388,7 @@ with c4:
     )
 
 
-# Apply filters
+
 
 filtered_df = df[
     (df["Gender"].isin(gender_filter)) &
@@ -423,10 +397,6 @@ filtered_df = df[
     (df["Access_to_Resources"].isin(resources_filter))
 ]
 
-
-# ==================================================
-# STUDENT STATISTICS
-# ==================================================
 
 st.subheader("Student Statistics")
 
@@ -452,15 +422,9 @@ c3.metric(
 
 st.write("Total Students:", len(filtered_df))
 
-
-# ==================================================
-# 5. DATA VISUALIZATION
-# ==================================================
-
 st.divider()
 st.header("Performance Visualizations")
 
-# Minimal chart palette
 PIE_COLORS = {
     "Excellent": "#1f77b4",
     "Good": "#1F4E83",
@@ -475,10 +439,6 @@ if filtered_df.empty:
     st.warning("No records available for the selected filters.")
 
 else:
-
-    # ----------------------------------------------
-    # PIE CHART
-    # ----------------------------------------------
 
     st.subheader("Performance Category Distribution")
 
@@ -524,11 +484,6 @@ else:
     st.pyplot(fig, use_container_width=False)
     plt.close(fig)
 
-
-    # ----------------------------------------------
-    # BAR CHART
-    # ----------------------------------------------
-
     st.subheader("Average Exam Scores Based on Gender")
 
     fig, ax = plt.subplots(figsize=(5, 3))
@@ -556,10 +511,6 @@ else:
     plt.close(fig)
 
 
-    # ----------------------------------------------
-    # HISTOGRAM
-    # ----------------------------------------------
-
     st.subheader("Distribution of Examination Scores")
 
     fig, ax = plt.subplots(figsize=(5, 3))
@@ -582,10 +533,6 @@ else:
     st.pyplot(fig, use_container_width=False)
     plt.close(fig)
 
-
-    # ----------------------------------------------
-    # SCATTER PLOT
-    # ----------------------------------------------
 
     st.subheader("Study Hours vs Examination Scores")
 
@@ -611,10 +558,6 @@ else:
     st.pyplot(fig, use_container_width=False)
     plt.close(fig)
 
-
-# ==================================================
-# 6. COMPARATIVE SUMMARY TABLE
-# ==================================================
 
 st.divider()
 
@@ -642,11 +585,6 @@ else:
 
     st.info("No records available.")
 
-
-# ==================================================
-# 7. DOWNLOAD FILTERED RECORDS
-# ==================================================
-
 st.divider()
 
 st.subheader("Download Filtered Student Records")
@@ -660,10 +598,6 @@ st.download_button(
     mime="text/csv"
 )
 
-
-# ==================================================
-# 8. DATABASE MANAGEMENT: READ
-# ==================================================
 
 st.divider()
 
@@ -685,11 +619,6 @@ st.dataframe(
 )
 
 st.write("Total Database Records:", len(db_records))
-
-
-# ==================================================
-# 9. CREATE: ADD NEW STUDENT
-# ==================================================
 
 st.divider()
 
@@ -802,11 +731,6 @@ with st.form("add_student_form"):
 
         st.rerun()
 
-
-# ==================================================
-# 10. UPDATE: MODIFY STUDENT
-# ==================================================
-
 st.divider()
 
 st.subheader("Update Student Record")
@@ -898,10 +822,6 @@ with st.form("update_student_form"):
         st.rerun()
 
 
-# ==================================================
-# 11. SEARCH: STUDENT BY ID
-# ==================================================
-
 st.divider()
 
 st.subheader("Search Student by ID")
@@ -937,11 +857,6 @@ if st.button("Search Student"):
     else:
 
         st.error("Student ID not found.")
-
-
-# ==================================================
-# 12. DELETE: STUDENT BY ID
-# ==================================================
 
 st.divider()
 
@@ -982,10 +897,6 @@ with st.form("delete_student_form"):
 
         st.rerun()
 
-
-# ==================================================
-# 13. LATEST DATABASE RECORDS
-# ==================================================
 
 st.divider()
 
